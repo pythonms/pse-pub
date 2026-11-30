@@ -47,6 +47,15 @@
 
 
 
+
+## [0.8.1] - 2026-11-30
+
+### Changes
+- ## CHANGELOG bullets (from checked commits)
+
+### Bug Fixes
+- add chengelog bullet
+
 ## [0.8.0] - 2026-11-24
 
 ### Features

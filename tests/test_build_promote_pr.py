@@ -71,25 +71,82 @@ class BuildPromotePrTest(unittest.TestCase):
     def test_build_body_fresh(self) -> None:
         body = promote.build_body(["- abc1234 feat: one"])
         self.assertIn(promote.COMMITS_START, body)
-        self.assertIn("- abc1234 feat: one", body)
+        self.assertIn("- [x] abc1234 feat: one", body)
         self.assertIn(promote.COMMITS_END, body)
+        self.assertIn(promote.CHANGELOG_START, body)
+        self.assertIn("- feat: one", body)
         self.assertIn("## Squash message", body)
 
     def test_build_body_refreshes_only_marked_section(self) -> None:
         existing = (
             f"{promote.COMMITS_START}\n"
             "## Commits on dev since last sync with main\n\n"
-            "- oldsha old: commit\n"
+            "- [x] fedcba9 chore: old commit\n"
             f"{promote.COMMITS_END}\n\n"
+            f"{promote.CHANGELOG_START}\n"
+            "## CHANGELOG bullets (from checked commits)\n\n"
+            "- chore: old commit\n"
+            f"{promote.CHANGELOG_END}\n\n"
             "## Notes\n\nKeep my note.\n\n"
             "## Squash message\n\nExisting footer.\n"
         )
-        body = promote.build_body(["- newsha feat: fresh"], existing)
-        self.assertIn("- newsha feat: fresh", body)
-        self.assertNotIn("oldsha", body)
+        body = promote.build_body(["- abc1234 feat: fresh"], existing)
+        self.assertIn("- [x] abc1234 feat: fresh", body)
+        self.assertNotIn("fedcba9", body)
+        self.assertIn("- feat: fresh", body)
         self.assertIn("Keep my note.", body)
         self.assertIn("Existing footer.", body)
         self.assertIn("since last sync with main", body)
+
+    def test_checkboxes_default_conventional_and_skip_bump(self) -> None:
+        lines = promote.with_checkboxes(
+            [
+                "- abc1234 feat: one",
+                "- def5678 chore(bump): 0.2.0.dev1",
+                "- ghi9012 Update stuff",
+            ]
+        )
+        self.assertEqual(
+            lines,
+            [
+                "- [x] abc1234 feat: one",
+                "- [ ] def5678 chore(bump): 0.2.0.dev1",
+                "- [ ] ghi9012 Update stuff",
+            ],
+        )
+
+    def test_checkboxes_preserve_prior_state(self) -> None:
+        existing = (
+            f"{promote.COMMITS_START}\n"
+            "- [ ] abc1234 feat: one\n"
+            "- [x] def5678 fix: two\n"
+            f"{promote.COMMITS_END}\n"
+        )
+        lines = promote.with_checkboxes(
+            [
+                "- abc1234 feat: one",
+                "- def5678 fix: two",
+                "- aaa9999 feat: three",
+            ],
+            existing,
+        )
+        self.assertEqual(
+            lines,
+            [
+                "- [ ] abc1234 feat: one",
+                "- [x] def5678 fix: two",
+                "- [x] aaa9999 feat: three",
+            ],
+        )
+        subjects = promote.selected_subjects(lines)
+        self.assertEqual(subjects, ["fix: two", "feat: three"])
+
+    def test_default_title_uses_checked_only(self) -> None:
+        lines = [
+            "- [ ] abc1234 feat: big feature",
+            "- [x] def5678 fix: small fix",
+        ]
+        self.assertEqual(promote.default_title(lines), "fix: small fix")
 
     def test_main_writes_github_output(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -105,7 +162,8 @@ class BuildPromotePrTest(unittest.TestCase):
             self.assertIn("title=feat: ship it\n", text)
             self.assertIn("has_commits=true\n", text)
             self.assertIn("body<<EOF\n", text)
-            self.assertIn("- abc1234 feat: ship it", text)
+            self.assertIn("- [x] abc1234 feat: ship it", text)
+            self.assertIn(promote.CHANGELOG_START, text)
 
     def test_collect_uses_last_main_sync_merge(self) -> None:
         def fake_git(*args: str):

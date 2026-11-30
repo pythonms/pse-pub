@@ -17,6 +17,7 @@
 
 ## Notes for promote / release
 
-<!-- If this will go to main via the auto promote PR: suggested squash title. -->
+<!-- Auto promote PR (dev→main): checkboxes select CHANGELOG bullets;
+     PR title = one squash summary. -->
 
 Suggested squash title (conventional):

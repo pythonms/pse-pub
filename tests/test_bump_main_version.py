@@ -203,6 +203,57 @@ class BumpMainVersionTest(unittest.TestCase):
         self.assertNotIn("evil.example", updated)
         self.assertNotIn("](", updated)
 
+    def test_changelog_multi_bullet_sections(self) -> None:
+        updated = bump.update_changelog(
+            "# Changelog\n\n## [Unreleased]\n",
+            "0.4.0",
+            "feat: summary title",
+            today=date(2026, 11, 30),
+            bullets=["feat: add endpoint", "fix: typo in health"],
+        )
+        self.assertIn("## [0.4.0] - 2026-11-30", updated)
+        self.assertIn("### Features", updated)
+        self.assertIn("- add endpoint", updated)
+        self.assertIn("### Bug Fixes", updated)
+        self.assertIn("- typo in health", updated)
+
+    def test_changelog_from_promote_pr_body_checked(self) -> None:
+        body = (
+            f"{bump.COMMITS_START}\n"
+            "- [x] abc1234 feat: one\n"
+            "- [ ] def5678 fix: skipped\n"
+            "- [x] aaa9999 docs: note\n"
+            f"{bump.COMMITS_END}\n"
+        )
+        self.assertEqual(
+            bump.extract_changelog_bullets_from_pr_body(body),
+            ["feat: one", "docs: note"],
+        )
+
+    def test_changelog_from_promote_changelog_block(self) -> None:
+        body = (
+            f"{bump.CHANGELOG_START}\n"
+            "- feat: selected\n"
+            "- fix: also selected\n"
+            f"{bump.CHANGELOG_END}\n"
+        )
+        self.assertEqual(
+            bump.extract_changelog_bullets_from_pr_body(body),
+            ["feat: selected", "fix: also selected"],
+        )
+        msgs = bump.changelog_messages(
+            "feat: summary",
+            bullets_env="",
+            pr_body=body,
+        )
+        self.assertEqual(msgs, ["feat: selected", "fix: also selected"])
+
+    def test_changelog_fallback_single_when_no_selection(self) -> None:
+        self.assertEqual(
+            bump.changelog_messages("fix: only title"),
+            ["fix: only title"],
+        )
+
     def test_changelog_source_recovers_from_bump_squash(self) -> None:
         message = (
             "chore(bump): 0.3.2.dev1 (#19)\n"
