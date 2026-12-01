@@ -248,6 +248,23 @@ class BumpMainVersionTest(unittest.TestCase):
         )
         self.assertEqual(msgs, ["feat: selected", "fix: also selected"])
 
+    def test_changelog_unchecked_commits_override_stale_changelog_block(self) -> None:
+        """Checkboxes are source of truth; changelog block can lag until next dev push."""
+        body = (
+            f"{bump.COMMITS_START}\n"
+            "- [x] abc1234 feat: keep me\n"
+            "- [ ] def5678 docs: unchecked noise\n"
+            f"{bump.COMMITS_END}\n\n"
+            f"{bump.CHANGELOG_START}\n"
+            "- feat: keep me\n"
+            "- docs: unchecked noise\n"
+            f"{bump.CHANGELOG_END}\n"
+        )
+        self.assertEqual(
+            bump.extract_changelog_bullets_from_pr_body(body),
+            ["feat: keep me"],
+        )
+
     def test_changelog_fallback_single_when_no_selection(self) -> None:
         self.assertEqual(
             bump.changelog_messages("fix: only title"),

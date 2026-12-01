@@ -48,6 +48,12 @@
 
 
 
+
+## [0.8.2] - 2026-12-01
+
+### Bug Fixes
+- odznaczenie commitów w promote PR liczy się do CHANGELOG (#55)
+
 ## [0.8.1] - 2026-11-30
 
 ### Changes
