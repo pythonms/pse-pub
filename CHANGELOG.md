@@ -49,6 +49,12 @@
 
 
 
+
+## [0.8.3] - 2026-12-02
+
+### Documentation
+- **github:** docstringi w .github/scripts (#57)
+
 ## [0.8.2] - 2026-12-01
 
 ### Bug Fixes
