@@ -50,6 +50,12 @@
 
 
 
+
+## [0.8.4] - 2026-12-07
+
+### Documentation
+- **github:** docstringi w .github/scripts + sync do priv-pub-template (#58)
+
 ## [0.8.3] - 2026-12-02
 
 ### Documentation
