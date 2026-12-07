@@ -62,6 +62,7 @@ API: http://localhost:8000 · Swagger: http://localhost:8000/docs
 
 W ustawieniach repo:
 
+- **Default branch = `dev`** (pub `pse-pub` zostaje na `main`) — UI: Settings → Default branch; lokalnie: `git remote set-head origin dev`
 - tylko **Allow squash merging** (+ kasowanie gałęzi po merge)
 - Squash commit message = **Pull request title**
 
